@@ -37,7 +37,7 @@ final class GeminiService {
     static let shared = GeminiService()
 
     // A free-tier friendly model. You can change this in code if needed.
-    private let model = "gemini-2.0-flash"
+    private let model = "gemini-3.8-flash"
     private let baseURL = "https://generativelanguage.googleapis.com/v1beta/models"
 
     private init() {}
@@ -91,8 +91,10 @@ final class GeminiService {
                 ]
             ],
             "generationConfig": [
-                "temperature": 0.2,
-                "responseMimeType": "application/json"
+                "responseMimeType": "application/json",
+                "thinkingConfig": [
+                    "thinkingLevel": "LOW"
+                ]
             ]
         ]
 
@@ -164,8 +166,10 @@ final class GeminiService {
             ],
             "contents": contents,
             "generationConfig": [
-                "temperature": 0.7,
-                "maxOutputTokens": 700
+                "maxOutputTokens": 4096,
+                "thinkingConfig": [
+                    "thinkingLevel": "LOW"
+                ]
             ]
         ]
 

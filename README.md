@@ -123,7 +123,7 @@ MealMind/
 - **Bundle ID:** change `com.mealmind.app` in `project.yml` and in the workflow.
 - **App name:** change `CFBundleDisplayName` in `project.yml`.
 - **Default calorie goal:** change `dailyCalorieGoal` default in `MealStore.swift`.
-- **Gemini model:** change `model` in `Services/GeminiService.swift` (default: `gemini-3.8-flash`).
+- **Gemini model:** change `model` in `Services/GeminiService.swift` (default: `gemini-2.5-flash-lite`).
 
 ## Notes
 - The built IPA is **unsigned**. It must be signed by Sideloadly/AltStore before it will install.

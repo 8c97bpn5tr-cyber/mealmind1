@@ -91,10 +91,8 @@ final class GeminiService {
                 ]
             ],
             "generationConfig": [
-                "responseMimeType": "application/json",
-                "thinkingConfig": [
-                    "thinkingLevel": "LOW"
-                ]
+                "temperature": 0.2,
+                "responseMimeType": "application/json"
             ]
         ]
 

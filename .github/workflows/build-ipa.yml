@@ -7,6 +7,72 @@ on:
 
 jobs:
   build-ipa:
+    name: Build (Intel pool — usually shorter queue)
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Install XcodeGen
+        run: |
+          brew install xcodegen
+
+      - name: Generate Xcode project
+        run: |
+          xcodegen generate
+          ls -la
+          ls -la MealMind.xcodeproj || true
+
+      - name: Build unsigned .app
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project MealMind.xcodeproj \
+            -scheme MealMind \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            PRODUCT_BUNDLE_IDENTIFIER=com.mealmind.app \
+            clean build
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" -type d | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "No .app found. Build products:"
+            find build/Build/Products -maxdepth 3 -type d -name "*.app" || true
+            exit 1
+          fi
+          echo "Found app: $APP_PATH"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry MealMind-unsigned.ipa Payload
+          ls -lh MealMind-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MealMind-unsigned-ipa
+          path: MealMind-unsigned.ipa
+          if-no-files-found: error
+
+  build-ipa-retry:
+    name: Build retry (Apple Silicon pool)
+    needs: build-ipa
+    if: always() && needs.build-ipa.result == 'cancelled'
     runs-on: macos-15
     timeout-minutes: 30
 
